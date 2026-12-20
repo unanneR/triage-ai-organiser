@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI Organiser — UI Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+:root{
+  --canvas:#F7F6F2; --card:#FFFFFF; --line:#E2E0D8; --ink:#16161A; --ink2:#44444C;
+  --mute:#7C7C85; --slate:#4F5A68; --slate-soft:#E8EBEF; --amber:#A8701A; --amber-soft:#F5EAD3;
+  --sans:'Inter',system-ui,-apple-system,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:#E4E1D8;color:var(--ink);-webkit-font-smoothing:antialiased;padding:56px 40px 80px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+svg{display:block;flex:none}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--mute);text-transform:uppercase}
+
+/* showcase captions */
+.showcase-head{max-width:1440px;margin:0 auto 20px;display:flex;justify-content:space-between;align-items:baseline}
+.showcase-head h1{font-size:15px;font-weight:600}
+.caption{max-width:1440px;margin:56px auto 14px;display:flex;gap:12px;align-items:center}
+.caption span{font-family:var(--mono);font-size:12px;color:var(--ink2);letter-spacing:.04em}
+
+/* ---------- shared bits ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.pill-row{display:flex;gap:6px}
+.mode{height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:500;color:var(--ink2);white-space:nowrap;transition:background .15s,color .15s}
+.mode[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn-ink{height:36px;padding:0 16px;border-radius:9px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn-ghost{height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:500;color:var(--ink2)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg button{height:26px;padding:0 9px;font-size:11.5px;font-weight:500;color:var(--mute)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;padding:3px 7px;border-radius:5px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.tag.p1{color:var(--amber);border-color:#E9D7AE;background:var(--amber-soft)}
+.chk{width:18px;height:18px;border-radius:5px;border:1.5px solid #B9B8BF;background:#fff;display:grid;place-items:center;flex:none}
+.chk svg{opacity:0}
+.chk.on{background:var(--ink);border-color:var(--ink)}
+.chk.on svg{opacity:1}
+.task.done .t-title{text-decoration:line-through;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-size:13px;padding:10px 16px;border-radius:9px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- DESKTOP FRAME ---------- */
+.desk{width:1440px;height:900px;margin:0 auto;background:var(--canvas);border:1px solid #D6D3CA;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(22,22,26,.05),0 18px 40px -20px rgba(22,22,26,.18)}
+.topbar{height:76px;flex:none;display:flex;align-items:center;gap:24px;padding:0 28px;border-bottom:1px solid var(--line);background:var(--canvas)}
+.brand{display:flex;align-items:center;gap:12px;width:228px;flex:none}
+.mark{width:30px;height:30px;border-radius:8px;background:var(--ink);display:grid;place-items:center;position:relative}
+.mark i{position:absolute;left:7px;top:7px;width:16px;height:16px;border:1.5px solid #fff;border-radius:3px;border-top-left-radius:0}
+.brand .mono{white-space:nowrap}.brand b{display:block;font-size:15px;font-weight:650;letter-spacing:-.01em}
+.brand .mono{font-size:10.5px}
+.search{width:250px;height:38px;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--card);display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--mute)}
+.search input{border:0;outline:0;background:none;flex:1;font-size:13px;color:var(--ink);min-width:0}
+.search kbd{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--mute)}
+.modes{flex:1;display:flex;justify-content:center;gap:6px;padding:6px;border-radius:999px;background:#EFEDE7;border:1px solid var(--line);width:max-content;margin:0 auto}
+.capture{margin-left:auto}
+
+.main{flex:1;display:grid;grid-template-columns:22% 46% 32%;min-height:0}
+.col{height:100%;overflow:auto;padding:24px 24px 32px;scrollbar-width:thin;scrollbar-color:#D6D3CA transparent}
+.col+.col{border-left:1px solid var(--line)}
+.col-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.col-head h2{font-size:15px;font-weight:650;letter-spacing:-.01em}
+
+/* folder */
+.folder-tab{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 14px 0 12px;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:9px 9px 0 0;margin-left:0;position:relative;top:1px;z-index:1}
+.folder-tab b{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+.folder{background:var(--card);border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:18px}
+.note-meta{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.note h3{font-size:17px;font-weight:650;letter-spacing:-.015em;line-height:1.3;margin-bottom:10px}
+.summary{font-size:13.5px;line-height:1.6;color:var(--ink2)}
+.ai-label{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;color:var(--slate);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.ai-label i{width:6px;height:6px;border-radius:50%;background:var(--slate)}
+.sec-title{display:flex;justify-content:space-between;align-items:center;margin:18px 0 10px;padding-top:16px;border-top:1px solid var(--line)}
+.sec-title span{font-size:13px;font-weight:600}
+.action{padding:12px 0;border-bottom:1px solid #EFEDE7}
+.action:last-child{border-bottom:0;padding-bottom:0}
+.action p{font-size:13.5px;line-height:1.45;margin-bottom:8px}
+.action .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.action .meta{display:flex;gap:12px}
+.queue{margin-top:20px;display:grid;gap:8px}
+.q{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.q .stack{width:26px;height:30px;border-radius:4px;border:1px solid var(--line);background:var(--slate-soft);flex:none}
+.q b{font-size:13px;font-weight:600;display:block;margin-bottom:2px}
+.q .mono{font-size:10.5px}
+.archive{margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mute);padding:0 4px}
+
+/* center */
+.hub-sub{font-size:13px;color:var(--mute);margin:-8px 0 18px}
+.status{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.status button{padding:0 0 11px;font-size:13px;font-weight:500;color:var(--mute);position:relative}
+.status button em{font-style:normal;font-family:var(--mono);font-size:11px;margin-left:4px}
+.status button[aria-pressed="true"]{color:var(--ink);font-weight:600}
+.status button[aria-pressed="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ink);border-radius:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.chip{height:28px;padding:0 11px;border-radius:7px;border:1px dashed #C9C6BC;font-size:12.5px;color:var(--ink2);background:transparent}
+.chip[aria-pressed="true"]{border:1px solid var(--slate);background:var(--slate-soft);color:var(--slate);font-weight:500}
+
+.dofirst{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:22px;position:relative;overflow:hidden}
+.dofirst .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.dofirst h3{font-size:21px;font-weight:650;letter-spacing:-.02em;line-height:1.25;margin-bottom:8px;max-width:560px}
+.dofirst .why{font-size:13.5px;line-height:1.55;color:var(--ink2);margin-bottom:16px;max-width:580px}
+.steps{list-style:none;border-top:1px solid var(--line);margin-bottom:16px}
+.steps li{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #EFEDE7;font-size:13.5px}
+.steps li:last-child{border-bottom:0}
+.steps .n{font-family:var(--mono);font-size:11px;color:var(--mute);width:18px}
+.steps .dur{margin-left:auto}
+.steps li.done span{text-decoration:line-through;color:var(--mute)}
+.dofirst .foot{display:flex;gap:8px;align-items:center}
+.dofirst .foot .mono{margin-right:auto}
+
+.task{display:flex;align-items:center;gap:14px;padding:14px 16px;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:11px}
+.task .body{flex:1;min-width:0}
+.task .t-title{font-size:14px;font-weight:550;margin-bottom:5px}
+.task .meta{display:flex;gap:12px;flex-wrap:wrap}
+.task .right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.hidden{display:none!important}
+
+/* right */
+.date-line{font-family:var(--mono);font-size:11px;color:var(--mute)}
+.timeline{position:relative;margin:4px 0 22px;padding-left:0}
+.slot{display:grid;grid-template-columns:52px 1fr;gap:12px;position:relative;min-height:58px}
+.slot .time{font-family:var(--mono);font-size:11px;color:var(--mute);padding-top:12px}
+.slot::before{content:"";position:absolute;left:52px;top:0;bottom:0;width:1px;background:var(--line)}
+.slot .ev{margin-left:14px;position:relative;z-index:1;padding:10px 12px;border-radius:9px;margin-bottom:8px}
+.slot .ev b{display:block;font-size:13px;font-weight:600;margin-bottom:3px}
+.slot .ev .mono{font-size:10.5px}
+.ev.locked{background:var(--ink);color:#fff;border:1px solid var(--ink)}
+.ev.locked .mono{color:#B9B8C0}
+.ev.ai{background:var(--slate-soft);border:1px dashed #A7B0BC;color:var(--ink)}
+.ev.ai .mono{color:var(--slate)}
+.ev.rem{background:var(--card);border:1px solid var(--line)}
+.ev.now{box-shadow:0 0 0 1px var(--amber) inset}
+.now-dot{position:absolute;left:48px;width:9px;height:9px;border-radius:50%;background:var(--amber);top:14px;z-index:2;box-shadow:0 0 0 4px var(--canvas)}
+.lock{display:inline-flex;gap:5px;align-items:center}
+
+.gmail{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.gmail-h{width:100%;display:flex;align-items:center;gap:10px;padding:13px 14px;text-align:left}
+.gmail-h b{font-size:13.5px;font-weight:600;flex:1}
+.count{font-family:var(--mono);font-size:11px;background:var(--ink);color:#fff;border-radius:999px;padding:2px 7px}
+.gmail-h .chev{transition:transform .2s}
+.gmail.closed .chev{transform:rotate(-90deg)}
+.gmail-body{border-top:1px solid var(--line)}
+.gmail.closed .gmail-body{display:none}
+.mail{padding:12px 14px;border-bottom:1px solid #EFEDE7}
+.mail:last-child{border-bottom:0}
+.mail .from{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:2px}
+.mail .from span{font-family:var(--mono);font-size:10.5px;color:var(--mute);font-weight:400}
+.mail p{font-size:12.5px;color:var(--ink2);margin-bottom:8px;line-height:1.4}
+.triage{display:flex;gap:5px}
+.triage button{height:24px;padding:0 9px;border-radius:6px;border:1px solid var(--line);font-size:11.5px;font-weight:500;color:var(--ink2)}
+.triage button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* ---------- MOBILE FRAME ---------- */
+.phone-wrap{display:flex;justify-content:center;margin-top:8px}
+.phone{width:390px;height:844px;background:var(--canvas);border:1px solid #CFCBC1;border-radius:40px;overflow:hidden;position:relative;box-shadow:0 1px 2px rgba(22,22,26,.05),0 18px 40px -20px rgba(22,22,26,.22)}
+.m-scroll{height:100%;overflow-y:auto;padding-bottom:110px;scrollbar-width:none}
+.m-scroll::-webkit-scrollbar{display:none}
+.m-head{position:sticky;top:0;z-index:5;background:var(--canvas);padding:0 0 12px;border-bottom:1px solid var(--line)}
+.statusbar{display:flex;justify-content:space-between;padding:16px 26px 0;font-family:var(--mono);font-size:12px;font-weight:500}
+.m-title{display:flex;justify-content:space-between;align-items:center;padding:12px 20px 12px}
+.m-title h1{font-size:22px;font-weight:650;letter-spacing:-.02em;line-height:1.1}
+.m-title p{font-family:var(--mono);font-size:10.5px;color:var(--mute);margin-top:3px;text-transform:uppercase;letter-spacing:.05em}
+.icon-btn{width:40px;height:40px;border-radius:12px;background:var(--ink);color:#fff;display:grid;place-items:center}
+.m-modes{display:flex;gap:6px;overflow-x:auto;padding:0 20px;scrollbar-width:none}
+.m-modes::-webkit-scrollbar{display:none}
+.m-modes .mode{flex:none}
+.m-body{padding:16px 16px 0}
+.m-dofirst{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.m-dofirst .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.m-dofirst h3{font-size:17px;font-weight:650;letter-spacing:-.015em;line-height:1.3;margin-bottom:12px}
+.m-dofirst .steps{margin-bottom:12px}
+.m-dofirst .steps li{padding:9px 0;font-size:13px}
+.m-dofirst .foot{display:flex;gap:8px;align-items:center}
+.m-dofirst .foot .mono{margin-right:auto}
+.m-task{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+.m-task .body{flex:1;min-width:0}
+.m-task .t-title{font-size:14px;font-weight:550;margin-bottom:6px;line-height:1.35}
+.m-task .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.m-task.done .t-title{text-decoration:line-through;color:var(--mute)}
+.acc{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:14px 0 8px;overflow:hidden}
+.acc summary{list-style:none;display:flex;align-items:center;gap:10px;padding:15px 16px;cursor:pointer}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary b{flex:1;font-size:14px;font-weight:600}
+.acc summary .chev{transition:transform .2s}
+.acc[open] summary .chev{transform:rotate(180deg)}
+.acc-body{padding:0 16px 16px;border-top:1px solid var(--line);padding-top:14px}
+.acc-body .note-line{font-size:13px;line-height:1.5;color:var(--ink2);margin-bottom:12px}
+.m-slot{display:grid;grid-template-columns:44px 1fr;gap:10px;margin-bottom:8px}
+.m-slot .time{font-family:var(--mono);font-size:10.5px;color:var(--mute);padding-top:10px}
+.m-slot .ev{padding:9px 11px;border-radius:10px}
+.m-slot .ev b{display:block;font-size:12.5px;font-weight:600;margin-bottom:2px}
+.m-slot .ev .mono{font-size:10px}
+.m-mail{padding:11px 0;border-bottom:1px solid #EFEDE7}
+.m-mail:last-child{border-bottom:0;padding-bottom:0}
+.m-mail .from{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:2px}
+.m-mail .from span{font-family:var(--mono);font-size:10px;color:var(--mute);font-weight:400}
+.m-mail p{font-size:12.5px;color:var(--ink2);margin-bottom:8px;line-height:1.4}
+.bottom-nav{position:absolute;left:0;right:0;bottom:0;height:88px;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:10px 14px 26px;z-index:10}
+.bottom-nav button{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;font-weight:500;color:var(--mute)}
+.bottom-nav button[aria-pressed="true"]{color:var(--ink);font-weight:600}
+.bottom-nav button[aria-pressed="true"] .ic{background:var(--ink);color:#fff}
+.bottom-nav .ic{width:44px;height:28px;border-radius:999px;display:grid;place-items:center;transition:background .15s}.topbar{gap:16px;padding:0 24px}
+.brand{width:176px}
+.search{width:190px}
+.mode{padding:0 12px;font-size:12.5px}
+.modes{margin:0 auto}
+.nav-btn{height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:500;color:var(--ink2);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.nav-btn[aria-pressed="true"]{background:var(--slate-soft);border-color:#B8C0CB;color:var(--slate)}
+.capture{margin-left:0}
+.desk{position:relative}
+.drawer{position:absolute;top:76px;right:0;bottom:0;width:470px;background:var(--canvas);border-left:1px solid var(--line);box-shadow:-18px 0 36px -24px rgba(22,22,26,.28);z-index:20;display:flex;flex-direction:column;transform:translateX(102%);transition:transform .25s ease;visibility:hidden}
+.drawer.open{transform:none;visibility:visible}
+.dr-head{padding:18px 22px 0;border-bottom:1px solid var(--line);display:flex;align-items:flex-end;justify-content:space-between}
+.dr-tabs{display:flex;gap:22px}
+.dr-tabs button{padding:0 0 12px;font-size:14px;font-weight:500;color:var(--mute);position:relative}
+.dr-tabs button[aria-pressed="true"]{color:var(--ink);font-weight:650}
+.dr-tabs button[aria-pressed="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ink)}
+.dr-close{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;margin-bottom:10px}
+.dr-body{flex:1;overflow:auto;padding:20px 22px 28px;scrollbar-width:thin}
+.panel.hidden{display:none}
+.g-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.g-top p{font-size:12.5px;color:var(--mute)}
+.goal{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.goal.rejected{opacity:.55}
+.goal .gh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:4px}
+.goal h4{font-size:15px;font-weight:650;letter-spacing:-.01em;line-height:1.3}
+.goal .sub{margin-bottom:12px}
+.stage{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap;background:var(--card)}
+.stage.sug{background:var(--slate-soft);border-color:#B8C0CB;color:var(--slate)}
+.stage.ok{background:var(--ink);border-color:var(--ink);color:#fff}
+.stage.amb{background:var(--amber-soft);border-color:#E9D7AE;color:var(--amber)}
+.path{list-style:none;position:relative;margin:0 0 14px 6px;padding-left:18px;border-left:1px dashed #B8C0CB}
+.path li{position:relative;padding:6px 0;font-size:13px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.path li::before{content:"";position:absolute;left:-23px;top:12px;width:9px;height:9px;border-radius:50%;background:var(--card);border:1.5px solid var(--slate)}
+.goal.confirmed .path{border-left-style:solid;border-color:var(--ink)}
+.goal.confirmed .path li::before{background:var(--ink);border-color:var(--ink)}
+.path li span[contenteditable="true"]{outline:1px solid var(--slate);border-radius:3px;padding:0 3px;background:#fff}
+.g-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.g-actions .note{font-family:var(--mono);font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.btn-ink.sm{height:32px;padding:0 14px}
+.btn-ghost.sm{height:32px;padding:0 12px}
+.ai-hint{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.pipe-sum{display:flex;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:14px;overflow:hidden}
+.pipe-sum div{flex:1;padding:10px 12px;border-right:1px solid var(--line)}
+.pipe-sum div:last-child{border-right:0}
+.pipe-sum b{display:block;font-size:18px;font-weight:650;letter-spacing:-.02em}
+.job{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:8px}
+.job .jh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.job b{font-size:14px;font-weight:650;display:block}
+.job .role{font-size:13px;color:var(--ink2);margin:2px 0 10px}
+.job .jf{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.stage-btn{cursor:pointer}
+.job.fresh{border-color:var(--slate);box-shadow:0 0 0 3px var(--slate-soft)}
+.extract{width:100%;height:42px;border:1px dashed #A7B0BC;border-radius:11px;background:var(--slate-soft);color:var(--slate);font-weight:600;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px}
+.tag.new{color:var(--slate);border-color:#B8C0CB;background:var(--slate-soft)}
+.dur{white-space:nowrap}
+.m-dofirst .steps li{gap:10px}
+.m-dofirst .steps .dur{margin-left:auto}
+.acc .goal,.acc .job{background:var(--canvas)}
+.acc .pipe-sum{background:var(--canvas)}
+</style>
+ </head>
+ <body>
+  <div class="showcase-head">
+   <h1>AI Organiser — UI showcase</h1>
+   <span class="mono">Off-white canvas · hairline grid · charcoal ink</span>
+  </div>
+  <!-- ================= DESKTOP ================= -->
+  <div class="caption">
+   <span>DESKTOP · 1440 × 900</span>
+  </div>
+  <div class="desk" id="desk">
+   <header class="topbar">
+    <div class="brand">
+     <div class="mark">
+      <i></i>
+     </div>
+     <div>
+      <b>AI Organiser</b> <span class="mono">20 Dec · 6 open</span>
+     </div>
+    </div>
+    <label class="search card" style="border-radius:10px"> 
+     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" />
+     </svg> 
+     <input placeholder="Search notes, tasks, people" aria-label="Search"> <kbd>⌘K</kbd> 
+    </label>
+    <nav class="modes" aria-label="Mode">
+     <button class="mode" data-mode="procrastination" aria-pressed="false">Procrastination</button> <button class="mode" data-mode="tight" aria-pressed="false">Tight Schedule</button> <button class="mode" data-mode="priority" aria-pressed="true">Priority</button> <button class="mode" data-mode="work" aria-pressed="false">Work</button> <button class="mode" data-mode="life" aria-pressed="false">Life</button>
+    </nav>
+    <button class="nav-btn" id="btn-goals" aria-pressed="false" data-open="goals">
+     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" />
+     </svg>Goals
+    </button> <button class="nav-btn" id="btn-jobs" aria-pressed="false" data-open="jobs">
+     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V4h6v3" />
+     </svg>Jobs
+    </button> <button class="btn-ink capture" data-toast="Note capture opens here in the full app"> 
+     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+      <path d="M12 5v14M5 12h14" />
+     </svg> Capture 
+    </button>
+   </header>
+   <div class="main">
+    <!-- LEFT: Notes & Staging -->
+    <section class="col" aria-label="Notes and staging">
+     <div class="col-head">
+      <div class="folder-tab">
+       <b>Notes &amp; Staging</b><span class="mono">3</span>
+      </div>
+      <span class="mono">Staged</span>
+     </div>
+     <div class="folder note">
+      <div class="note-meta">
+       <span class="mono">18 Dec</span><span class="mono">· 42 min call</span>
+      </div>
+      <h3>Onboarding call with Lerato Mokoena</h3>
+      <div class="ai-label">
+       <i></i>AI summary
+      </div>
+      <p class="summary">Lerato wants the pilot live by mid-January and is happy with the three-tier pricing. Open question: whether finance can sign off the data-residency clause before the holidays. Two deliverables were promised, both are on the list below.</p>
+      <div class="sec-title">
+       <span>Extracted action items</span><span class="mono">4 found</span>
+      </div>
+      <div class="action">
+       <p>Send revised pricing sheet with the pilot tier</p>
+       <div class="row">
+        <div class="meta">
+         <span class="mono">Owner · Thabo</span><span class="mono">Due 23 Dec</span>
+        </div>
+        <div class="seg" role="group" aria-label="Approve or edit">
+         <button aria-pressed="true" data-tg>Approve</button><button aria-pressed="false" data-tg>Edit</button>
+        </div>
+       </div>
+      </div>
+      <div class="action">
+       <p>Confirm data-residency wording with finance</p>
+       <div class="row">
+        <div class="meta">
+         <span class="mono">Owner · Naledi</span><span class="mono">Due 07 Jan</span>
+        </div>
+        <div class="seg" role="group" aria-label="Approve or edit">
+         <button aria-pressed="false" data-tg>Approve</button><button aria-pressed="true" data-tg>Edit</button>
+        </div>
+       </div>
+      </div>
+      <div class="action">
+       <p>Book a 30-min kickoff for the week of 5 Jan</p>
+       <div class="row">
+        <div class="meta">
+         <span class="mono">Owner · Me</span><span class="mono">Due 29 Dec</span>
+        </div>
+        <div class="seg" role="group" aria-label="Approve or edit">
+         <button aria-pressed="true" data-tg>Approve</button><button aria-pressed="false" data-tg>Edit</button>
+        </div>
+       </div>
+      </div>
+      <div class="action">
+       <p>Share the onboarding checklist in the client folder</p>
+       <div class="row">
+        <div class="meta">
+         <span class="mono">Owner · Thabo</span><span class="mono">Due 30 Dec</span>
+        </div>
+        <div class="seg" role="group" aria-label="Approve or edit">
+         <button aria-pressed="false" data-tg>Approve</button><button aria-pressed="false" data-tg>Edit</button>
+        </div>
+       </div>
+      </div>
+     </div>
+     <div class="queue">
+      <div class="q">
+       <div class="stack"></div>
+       <div>
+        <b>Supplier renewal — terms</b><span class="mono">Staged 19 Dec · 2 actions</span>
+       </div>
+      </div>
+      <div class="q">
+       <div class="stack"></div>
+       <div>
+        <b>Team retro, sprint 14</b><span class="mono">Staged 17 Dec · 5 actions</span>
+       </div>
+      </div>
+     </div>
+     <div class="archive">
+      <span>Archive · 28 notes</span><span class="mono">View all →</span>
+     </div>
+    </section>
+    <!-- CENTER: To-Do Hub -->
+    <section class="col" aria-label="To-do hub">
+     <div class="col-head">
+      <h2>To-Do Hub</h2>
+      <span class="mono">Mode · Priority</span>
+     </div>
+     <p class="hub-sub">6 tasks · about 5h 20m planned for today</p>
+     <div class="status" role="tablist">
+      <button aria-pressed="true" data-f="all">All<em>12</em></button> <button aria-pressed="false" data-f="today">Today<em>6</em></button> <button aria-pressed="false" data-f="week">This week<em>4</em></button> <button aria-pressed="false" data-f="done">Done<em>2</em></button>
+     </div>
+     <div class="chips">
+      <button class="chip" data-chip aria-pressed="true">@Office</button> <button class="chip" data-chip aria-pressed="false">@Home</button> <button class="chip" data-chip aria-pressed="false">Deep focus</button> <button class="chip" data-chip aria-pressed="false">Calls</button> <button class="chip" data-chip aria-pressed="false">Under 15 min</button>
+     </div>
+     <article class="dofirst" id="dofirst">
+      <div class="top">
+       <span class="ai-label" style="margin:0"><i></i>AI · Do first</span><span class="mono" id="df-time">Est. 35 min</span>
+      </div>
+      <h3 id="df-title">Send the pricing sheet to Lerato before the client's Monday review</h3>
+      <p class="why" id="df-why">It unblocks the pilot decision, it is due 23 Dec, and you have a clear 9:00 block. Starting with the smallest step keeps momentum.</p>
+      <ul class="steps" id="df-steps">
+       <li><span class="n">01</span><button class="chk" aria-label="Mark step done"> 
+         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3">
+          <path d="M5 12l5 5 9-10" />
+         </svg> 
+        </button><span>Open the pilot-tier draft and check the seat count</span><span class="mono dur">5 min</span></li>
+       <li><span class="n">02</span><button class="chk" aria-label="Mark step done"> 
+         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3">
+          <path d="M5 12l5 5 9-10" />
+         </svg> 
+        </button><span>Update the three price lines and the footnote</span><span class="mono dur">15 min</span></li>
+       <li><span class="n">03</span><button class="chk" aria-label="Mark step done"> 
+         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3">
+          <path d="M5 12l5 5 9-10" />
+         </svg> 
+        </button><span>Export to PDF and send with a two-line cover note</span><span class="mono dur">15 min</span></li>
+      </ul>
+      <div class="foot">
+       <span class="mono">Owner · Thabo · Due 23 Dec</span> <button class="btn-ghost" data-toast="Reasoning shown in the full app">Why this?</button> <button class="btn-ink" data-toast="Focus timer starts in the full app">Start focus</button>
+      </div>
+     </article>
+     <div id="tasks">
+      <div class="task" data-s="today">
+       <button class="chk" aria-label="Done"> 
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3">
+         <path d="M5 12l5 5 9-10" />
+        </svg> 
+       </button>
+       <div class="body">
+        <div class="t-title">Reply to the procurement questionnaire</div>
+        <div class="meta">
+         <span class="mono">Owner · Me</span><span class="mono">Due 21 Dec</span><span class="mono">25 min</span>
+        </div>
+       </div>
+       <div class="right">
+        <span class="tag p1">P1</span>
+       </div>
+      </div>
+      <div class="task" data-s="today">
+       <button class="chk" aria-label="Done"> 
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3">
+         <path d="M5 12l5 5 9-10" />
+        </svg> 
+       </button>
+       <div class="body">
+        <div class="t-title">Approve Naledi's invoice batch</div>
+        <div class="meta">
+         <span class="mono">Owner · Naledi</span><span class="mono">Due 21 Dec</span><span class="mono">10 min</span>
+        </div>
+       </div>
+       <div class="right">
+        <span class="tag">P2</span>
+       </div>
+      </div>
+      <div class="task" data-s="week">
+       <button class="chk" aria-label="Done"> 
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3">
+         <path d="M5 12l5 5 9-10" />
+        </svg> 
+       </button>
+       <div class="body">
+        <div class="t-title">Draft the Q1 hiring brief</div>
+        <div class="meta">
+         <span class="mono">Owner · Thabo</span><span class="mono">Due 07 Jan</span><span class="mono">90 min</span>
+        </div>
+       </div>
+       <div class="right">
+        <span class="tag p1">P1</span>
+       </div>
+      </div>
+      <div class="task" data-s="week">
+       <button class="chk" aria-label="Done"> 
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3">
+         <path d="M5 12l5 5 9-10" />
+        </svg> 
+       </button>
+       <div class="body">
+        <div class="t-title">Review the security FAQ with legal</div>
+        <div class="meta">
+         <span class="mono">Owner · Naledi</span><span class="mono">Due 08 Jan</span><span class="mono">30 min</span>
+        </div>
+       </div>
+       <div class="right">
+        <span class="tag">P2</span>
+       </div>
+      </div>
+      <div class="task" data-s="today">
+       <button class="chk" aria-label="Done"> 
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3">
+         <path d="M5 12l5 5 9-10" />
+        </svg> 
+       </button>
+       <div class="body">
+        <div class="t-title">Book flights for the Joburg offsite</div>
+        <div class="meta">
+         <span class="mono">Owner · Me</span><span class="mono">Due 22 Dec</span><span class="mono">15 min</span>
+        </div>
+       </div>
+       <div class="right">
+        <span class="tag">P3</span>
+       </div>
+      </div>
+      <div class="task done" data-s="done">
+       <button class="chk on" aria-label="Done"> 
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3">
+         <path d="M5 12l5 5 9-10" />
+        </svg> 
+       </button>
+       <div class="body">
+        <div class="t-title">Send thank-you notes to the pilot team</div>
+        <div class="meta">
+         <span class="mono">Owner · Me</span><span class="mono">Done 19 Dec</span>
+        </div>
+       </div>
+       <div class="right">
+        <span class="tag">P3</span>
+       </div>
+      </div>
+     </div>
+    </section>
+    <!-- RIGHT: Day Plan & Reminders -->
+    <section class="col" aria-label="Day plan and reminders">
+     <div class="col-head">
+      <h2>Day Plan &amp; Reminders</h2>
+      <span class="date-line">SUN 20 DEC</span>
+     </div>
+     <div class="timeline">
+      <div class="slot">
+       <div class="time">08:30</div>
+       <div class="ev rem">
+        <b>Morning review</b><span class="mono">Reminder · 5 min</span>
+       </div>
+      </div>
+      <div class="slot">
+       <div class="time">09:00</div>
+       <div class="ev ai">
+        <b>Deep focus · Pilot pricing</b><span class="mono">AI placed · 90 min</span>
+       </div>
+      </div>
+      <div class="slot">
+       <div class="time">10:30</div>
+       <div class="ev locked">
+        <span class="lock mono" style="color:#fff"> 
+         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 018 0v4" />
+         </svg>Locked 
+        </span><b style="margin-top:4px">Team standup</b><span class="mono">Fixed · 30 min</span>
+       </div>
+      </div>
+      <div class="slot">
+       <div class="time">11:00</div>
+       <div class="ev locked">
+        <span class="lock mono" style="color:#fff"> 
+         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 018 0v4" />
+         </svg>Locked 
+        </span><b style="margin-top:4px">Client call · Lerato</b><span class="mono">Fixed · 45 min</span>
+       </div>
+      </div>
+      <div class="slot">
+       <div class="time">12:30</div>
+       <div class="ev rem">
+        <b>Lunch, and step away</b><span class="mono">Reminder · 12:20</span>
+       </div>
+      </div>
+      <div class="slot">
+       <div class="time">14:00</div>
+       <div class="ev ai now">
+        <b>Approvals and invoices</b><span class="mono">AI placed · 60 min</span>
+       </div>
+      </div>
+      <div class="slot">
+       <div class="time">16:30</div>
+       <div class="ev rem">
+        <b>Send invoices before 17:00</b><span class="mono">Reminder · Due today</span>
+       </div>
+      </div>
+     </div>
+     <div class="gmail" id="gmail">
+      <button class="gmail-h" id="gmail-toggle" aria-expanded="true"> <b>Gmail Triage (v2)</b><span class="count">6</span> 
+       <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M6 9l6 6 6-6" />
+       </svg> </button>
+      <div class="gmail-body">
+       <div class="mail">
+        <div class="from">
+         Thandi · Vendor desk<span>09:12</span>
+        </div>
+        <p>Invoice 4471 needs a PO number before payment.</p>
+        <div class="triage">
+         <button aria-pressed="false" data-tri>Reply</button><button aria-pressed="false" data-tri>Delegate</button><button aria-pressed="false" data-tri>Archive</button>
+        </div>
+       </div>
+       <div class="mail">
+        <div class="from">
+         Lerato Mokoena<span>08:40</span>
+        </div>
+        <p>Thanks for the call, can we see the pilot tier this week?</p>
+        <div class="triage">
+         <button aria-pressed="true" data-tri>Reply</button><button aria-pressed="false" data-tri>Delegate</button><button aria-pressed="false" data-tri>Archive</button>
+        </div>
+       </div>
+       <div class="mail">
+        <div class="from">
+         Calendar · Booking system<span>Yesterday</span>
+        </div>
+        <p>Your 14 Jan room hold expires on 30 Dec.</p>
+        <div class="triage">
+         <button aria-pressed="false" data-tri>Reply</button><button aria-pressed="true" data-tri>Delegate</button><button aria-pressed="false" data-tri>Archive</button>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section>
+   </div>
+   <aside class="drawer" id="drawer" aria-label="Goals and jobs">
+    <div class="dr-head">
+     <div class="dr-tabs">
+      <button data-tab="goals" aria-pressed="true">Goals &amp; Paths</button><button data-tab="jobs" aria-pressed="false">Jobs Collector</button>
+     </div>
+     <button class="dr-close" aria-label="Close drawer" id="dr-close">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+       <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+     </button>
+    </div>
+    <div class="dr-body">
+     <div class="panel" data-panel="goals" data-goals></div>
+     <div class="panel hidden" data-panel="jobs" data-jobs></div>
+    </div>
+   </aside>
+  </div>
+  <!-- ================= MOBILE ================= -->
+  <div class="caption">
+   <span>MOBILE · 390 × 844</span>
+  </div>
+  <div class="phone-wrap">
+   <div class="phone" id="phone">
+    <div class="m-scroll">
+     <header class="m-head">
+      <div class="statusbar">
+       <span>9:41</span><span>●●● 5G</span>
+      </div>
+      <div class="m-title">
+       <div>
+        <h1>Today</h1>
+        <p>20 Dec · 6 open</p>
+       </div>
+       <button class="icon-btn" aria-label="Capture note" data-toast="Note capture opens here in the full app"> 
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+         <path d="M12 5v14M5 12h14" />
+        </svg> 
+       </button>
+      </div>
+      <div class="m-modes" role="group" aria-label="Mode">
+       <button class="mode" data-mode="procrastination" aria-pressed="false">Procrastination</button> <button class="mode" data-mode="tight" aria-pressed="false">Tight Schedule</button> <button class="mode" data-mode="priority" aria-pressed="true">Priority</button> <button class="mode" data-mode="work" aria-pressed="false">Work</button> <button class="mode" data-mode="life" aria-pressed="false">Life</button>
+      </div>
+     </header>
+     <div class="m-body">
+      <article class="m-dofirst">
+       <div class="top">
+        <span class="ai-label" style="margin:0"><i></i>AI · Do first</span><span class="mono" data-df-time>Est. 35 min</span>
+       </div>
+       <h3 data-df-title>Send the pricing sheet to Lerato before the client's Monday review</h3>
+       <ul class="steps" data-df-steps>
+        <li><span class="n">01</span><button class="chk" aria-label="Mark step done"> 
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3">
+           <path d="M5 12l5 5 9-10" />
+          </svg> 
+         </button><span>Check seat count</span><span class="mono dur">5 min</span></li>
+        <li><span class="n">02</span><button class="chk" aria-label="Mark step done"> 
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3">
+           <path d="M5 12l5 5 9-10" />
+          </svg> 
+         </button><span>Update price lines</span><span class="mono dur">15 min</span></li>
+        <li><span class="n">03</span><button class="chk" aria-label="Mark step done"> 
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3">
+           <path d="M5 12l5 5 9-10" />
+          </svg> 
+         </button><span>Export PDF and send</span><span class="mono dur">15 min</span></li>
+       </ul>
+       <div class="foot">
+        <span class="mono">Due 23 Dec</span> <button class="btn-ghost" data-toast="Reasoning shown in the full app">Why this?</button> <button class="btn-ink" data-toast="Focus timer starts in the full app">Start focus</button>
+       </div>
+      </article>
+      <div id="m-tasks"></div>
+      <div class="m-task" data-s="today">
+       <button class="chk" aria-label="Done"> 
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3">
+         <path d="M5 12l5 5 9-10" />
+        </svg> 
+       </button>
+       <div class="body">
+        <div class="t-title">Reply to the procurement questionnaire</div>
+        <div class="meta">
+         <span class="mono">Me</span><span class="mono">· Due 21 Dec</span><span class="mono">· 25 min</span>
+        </div>
+       </div>
+       <span class="tag p1">P1</span>
+      </div>
+      <div class="m-task" data-s="today">
+       <button class="chk" aria-label="Done"> 
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3">
+         <path d="M5 12l5 5 9-10" />
+        </svg> 
+       </button>
+       <div class="body">
+        <div class="t-title">Approve Naledi's invoice batch</div>
+        <div class="meta">
+         <span class="mono">Naledi</span><span class="mono">· Due 21 Dec</span><span class="mono">· 10 min</span>
+        </div>
+       </div>
+       <span class="tag">P2</span>
+      </div>
+      <div class="m-task" data-s="week">
+       <button class="chk" aria-label="Done"> 
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3">
+         <path d="M5 12l5 5 9-10" />
+        </svg> 
+       </button>
+       <div class="body">
+        <div class="t-title">Draft the Q1 hiring brief</div>
+        <div class="meta">
+         <span class="mono">Thabo</span><span class="mono">· Due 07 Jan</span><span class="mono">· 90 min</span>
+        </div>
+       </div>
+       <span class="tag p1">P1</span>
+      </div>
+      <div class="m-task done" data-s="done">
+       <button class="chk on" aria-label="Done"> 
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3">
+         <path d="M5 12l5 5 9-10" />
+        </svg> 
+       </button>
+       <div class="body">
+        <div class="t-title">Send thank-you notes to the pilot team</div>
+        <div class="meta">
+         <span class="mono">Me</span><span class="mono">· Done 19 Dec</span>
+        </div>
+       </div>
+       <span class="tag">P3</span>
+      </div>
+      <details class="acc" open>
+       <summary><b>Notes &amp; Staging</b><span class="count">3</span> 
+        <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+         <path d="M6 9l6 6 6-6" />
+        </svg></summary>
+       <div class="acc-body">
+        <div class="mono" style="margin-bottom:6px">18 Dec · 42 min call</div>
+        <div style="font-size:15px;font-weight:650;margin-bottom:8px;letter-spacing:-.01em">Onboarding call with Lerato Mokoena</div>
+        <div class="ai-label">
+         <i></i>AI summary
+        </div>
+        <p class="note-line">Pilot live by mid-January, pricing accepted. Finance still needs to sign off the data-residency clause.</p>
+        <div class="m-mail" style="padding:10px 0">
+         <div class="from" style="font-size:13px">
+          Send revised pricing sheet<span>Thabo · 23 Dec</span>
+         </div>
+         <div class="seg" role="group" style="margin-top:6px">
+          <button aria-pressed="true" data-tg>Approve</button><button aria-pressed="false" data-tg>Edit</button>
+         </div>
+        </div>
+        <div class="m-mail" style="padding:10px 0">
+         <div class="from" style="font-size:13px">
+          Confirm data-residency wording<span>Naledi · 07 Jan</span>
+         </div>
+         <div class="seg" role="group" style="margin-top:6px">
+          <button aria-pressed="false" data-tg>Approve</button><button aria-pressed="true" data-tg>Edit</button>
+         </div>
+        </div>
+       </div>
+      </details>
+      <details class="acc">
+       <summary><b>Day Plan &amp; Reminders</b><span class="mono">SUN 20 DEC</span> 
+        <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+         <path d="M6 9l6 6 6-6" />
+        </svg></summary>
+       <div class="acc-body">
+        <div class="m-slot">
+         <div class="time">09:00</div>
+         <div class="ev ai" style="background:var(--slate-soft);border:1px dashed #A7B0BC">
+          <b>Deep focus · Pilot pricing</b><span class="mono">AI placed · 90 min</span>
+         </div>
+        </div>
+        <div class="m-slot">
+         <div class="time">10:30</div>
+         <div class="ev" style="background:var(--ink);color:#fff">
+          <b>Team standup</b><span class="mono" style="color:#B9B8C0">Locked · 30 min</span>
+         </div>
+        </div>
+        <div class="m-slot">
+         <div class="time">11:00</div>
+         <div class="ev" style="background:var(--ink);color:#fff">
+          <b>Client call · Lerato</b><span class="mono" style="color:#B9B8C0">Locked · 45 min</span>
+         </div>
+        </div>
+        <div class="m-slot">
+         <div class="time">16:30</div>
+         <div class="ev rem" style="background:var(--card);border:1px solid var(--line)">
+          <b>Send invoices before 17:00</b><span class="mono">Reminder · Due today</span>
+         </div>
+        </div>
+       </div>
+      </details>
+      <details class="acc">
+       <summary><b>Gmail Triage (v2)</b><span class="count">6</span> 
+        <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+         <path d="M6 9l6 6 6-6" />
+        </svg></summary>
+       <div class="acc-body">
+        <div class="m-mail">
+         <div class="from">
+          Thandi · Vendor desk<span>09:12</span>
+         </div>
+         <p>Invoice 4471 needs a PO number before payment.</p>
+         <div class="triage">
+          <button aria-pressed="false" data-tri>Reply</button><button aria-pressed="false" data-tri>Delegate</button><button aria-pressed="false" data-tri>Archive</button>
+         </div>
+        </div>
+        <div class="m-mail">
+         <div class="from">
+          Lerato Mokoena<span>08:40</span>
+         </div>
+         <p>Can we see the pilot tier this week?</p>
+         <div class="triage">
+          <button aria-pressed="true" data-tri>Reply</button><button aria-pressed="false" data-tri>Delegate</button><button aria-pressed="false" data-tri>Archive</button>
+         </div>
+        </div>
+       </div>
+      </details>
+      <details class="acc">
+       <summary><b>Goals &amp; Paths</b><span class="count">3</span>
+        <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+         <path d="M6 9l6 6 6-6" />
+        </svg></summary>
+       <div class="acc-body">
+        <div data-goals></div>
+       </div>
+      </details>
+      <details class="acc">
+       <summary><b>Jobs Collector</b><span class="count">4</span>
+        <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+         <path d="M6 9l6 6 6-6" />
+        </svg></summary>
+       <div class="acc-body">
+        <div data-jobs></div>
+       </div>
+      </details>
+     </div>
+    </div>
+    <nav class="bottom-nav" aria-label="Main">
+     <button aria-pressed="true" data-nav><span class="ic"> 
+       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" />
+       </svg> 
+      </span>Today</button> <button aria-pressed="false" data-nav><span class="ic"> 
+       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M6 3h9l4 4v14H6z" /><path d="M9 12h7M9 16h5" />
+       </svg> 
+      </span>Notes</button> <button aria-pressed="false" data-nav><span class="ic"> 
+       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M4 7h16v13H4z" /><path d="M4 11h16M8 4v3M16 4v3" />
+       </svg> 
+      </span>Calendar</button> <button aria-pressed="false" data-nav><span class="ic"> 
+       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="4" y="4" width="6" height="6" rx="1.5" /><rect x="14" y="4" width="6" height="6" rx="1.5" /><rect x="4" y="14" width="6" height="6" rx="1.5" /><rect x="14" y="14" width="6" height="6" rx="1.5" />
+       </svg> 
+      </span>Modes</button>
+    </nav>
+   </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script>
+const MODES = {
+  procrastination:{title:"Write the three-line summary for Lerato",why:"It is the smallest step on the list, so starting here gets you past the blank page. The full pricing work can follow.",time:"Est. 15 min",steps:["Open the call notes and pick the three decisions","Write one sentence per decision","Paste into the email draft"]},
+  tight:{title:"Send the pricing sheet before 17:00",why:"You have two hours between meetings. This is the only item that unblocks someone else today.",time:"Est. 35 min",steps:["Update the three price lines","Export to PDF","Send with a two-line cover note"]},
+  priority:{title:"Send the pricing sheet to Lerato before the client's Monday review",why:"It unblocks the pilot decision, it is due 23 Dec, and you have a clear 9:00 block. Starting with the smallest step keeps momentum.",time:"Est. 35 min",steps:["Check the seat count in the draft","Update the three price lines","Export to PDF and send with a cover note"]},
+  work:{title:"Finish the Q1 hiring brief review",why:"Thabo is waiting on your comments, and the brief is the input for the January interviews.",time:"Est. 60 min",steps:["Read the brief once without editing","Mark the two open questions","Leave comments on the role scope"]},
+  life:{title:"Book the dentist and move Saturday's run",why:"Both need a phone call during working hours, so it is cheaper to do them now than later in the week.",time:"Est. 10 min",steps:["Call the dentist's office","Move the Saturday run in the calendar"]}
+};
+const $ = (s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+function setMode(key){
+  const m = MODES[key]; if(!m) return;
+  $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.mode===key));
+  $('#df-title').textContent=m.title; $('#df-why').textContent=m.why; $('#df-time').textContent=m.time;
+  $$('[data-df-title]').forEach(e=>e.textContent=m.title);
+  $$('[data-df-time]').forEach(e=>e.textContent=m.time);
+  const fill=(list)=>{ list.innerHTML = m.steps.map((s,i)=>`<li><span class="n">0${i+1}</span><button class="chk" aria-label="Mark step done"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></button><span>${s}</span><span class="mono dur"></span></li>`).join(''); };
+  fill($('#df-steps')); fill($('[data-df-steps]'));
+}
+$$('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+
+let tt; function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),1800); }
+
+document.addEventListener('click',e=>{
+  const t=e.target;
+  const tog=t.closest('[data-tg]'); if(tog){ const grp=tog.parentElement; $$('button',grp).forEach(b=>b.setAttribute('aria-pressed', b===tog)); return; }
+  const tri=t.closest('[data-tri]'); if(tri){ const grp=tri.parentElement; $$('button',grp).forEach(b=>b.setAttribute('aria-pressed', b===tri)); return; }
+  const chk=t.closest('.chk'); if(chk){ chk.classList.toggle('on'); const row=chk.closest('.task,.m-task'); if(row) row.classList.toggle('done', chk.classList.contains('on')); const li=chk.closest('li'); if(li) li.classList.toggle('done', chk.classList.contains('on')); return; }
+  const ch=t.closest('[data-chip]'); if(ch){ ch.setAttribute('aria-pressed', ch.getAttribute('aria-pressed')!=='true'); return; }
+  const st=t.closest('[data-f]'); if(st){ $$('[data-f]').forEach(b=>b.setAttribute('aria-pressed', b===st)); const f=st.dataset.f;
+    $$('#tasks [data-s]').forEach(r=>{ r.classList.toggle('hidden', !(f==='all' || r.dataset.s===f)); }); return; }
+  const nav=t.closest('[data-nav]'); if(nav){ $$('[data-nav]').forEach(b=>b.setAttribute('aria-pressed', b===nav)); if(nav.textContent.trim()==='Modes') toast('Modes are the pills at the top'); return; }
+  const gh=t.closest('#gmail-toggle'); if(gh){ const g=$('#gmail'); const closed=g.classList.toggle('closed'); gh.setAttribute('aria-expanded', !closed); return; }
+  const ta=t.closest('[data-toast]'); if(ta){ toast(ta.dataset.toast); return; }
+});
+const GOALS={short:[
+ {id:1,title:"Launch the client pilot",sub:"Target · 31 Jan · 6 weeks",state:"suggested",path:[["Send pricing sheet","23 Dec"],["Sign off data-residency clause","07 Jan"],["Run kickoff with Lerato's team","12 Jan"]]},
+ {id:2,title:"Clear the inbox backlog",sub:"Target · 31 Dec · 10 days",state:"suggested",path:[["Triage 120 flagged emails","23 Dec"],["Set up two auto-filters","27 Dec"]]},
+ {id:3,title:"Plan the Joburg offsite",sub:"Target · 15 Jan · 3 weeks",state:"confirmed",path:[["Book flights","22 Dec"],["Confirm venue and catering","04 Jan"]]}],
+ year:[
+ {id:4,title:"Move into a team-lead role",sub:"Target · Q3 2027 · 9 months",state:"suggested",path:[["Finish the leadership course","Mar"],["Run two projects end to end","Jun"],["Request a promotion review","Aug"]]},
+ {id:5,title:"Build a six-month savings buffer",sub:"Target · Dec 2027 · 12 months",state:"suggested",path:[["Automate monthly transfers","Jan"],["Review subscriptions","Feb"],["Midpoint check-in","Jun"]]}]};
+let gHorizon='short';
+const JOBS=[
+ {co:"Northwind Studio",role:"Product Designer",due:"09 Jan",stage:"Interview"},
+ {co:"Kopano Health",role:"Operations Lead",due:"14 Jan",stage:"Applied"},
+ {co:"Fieldnote",role:"Senior PM",due:"18 Jan",stage:"Saved"},
+ {co:"Lumen Energy",role:"Strategy Analyst",due:"30 Jan",stage:"Offer"}];
+const SAMPLES=[{co:"Atlas Logistics",role:"Programme Manager",due:"25 Jan",stage:"Saved"},{co:"Harbour & Co",role:"UX Researcher",due:"28 Jan",stage:"Saved"},{co:"Stellar Labs",role:"Product Owner",due:"02 Feb",stage:"Saved"}];
+let sampleIx=0;
+const STAGES=["Saved","Applied","Interview","Offer"];
+const stCls={Saved:"",Applied:"sug",Interview:"amb",Offer:"ok"};
+const CHECK='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>';
+function renderGoals(){
+  const list=GOALS[gHorizon];
+  const html=`<div class="g-top"><div class="seg" role="group" aria-label="Horizon"><button data-hz="short" aria-pressed="${gHorizon==='short'}">Short-Term</button><button data-hz="year" aria-pressed="${gHorizon==='year'}">Yearly</button></div><p>${list.length} goals</p></div>
+  <div class="ai-hint"><span class="ai-label" style="margin:0"><i></i>AI-suggested paths</span><span class="mono">Added to To-Do only on confirm</span></div>`+
+  list.map(g=>{
+    const badge=g.state==='confirmed'?'<span class="stage ok">Confirmed</span>':g.state==='rejected'?'<span class="stage">Rejected</span>':'<span class="stage sug">AI suggested</span>';
+    const acts=g.state==='suggested'?`<div class="g-actions"><button class="btn-ink sm" data-g="confirm" data-id="${g.id}">Confirm Path</button><button class="btn-ghost sm" data-g="edit" data-id="${g.id}">${g.editing?'Save':'Edit'}</button><button class="btn-ghost sm" data-g="reject" data-id="${g.id}">Reject</button></div>`
+     :g.state==='confirmed'?`<div class="g-actions"><span class="note">${g.path.length} milestones in To-Do Hub</span></div>`
+     :`<div class="g-actions"><button class="btn-ghost sm" data-g="undo" data-id="${g.id}">Undo</button></div>`;
+    return `<div class="goal ${g.state}"><div class="gh"><h4>${g.title}</h4>${badge}</div><div class="sub mono" style="text-transform:none;letter-spacing:.02em">${g.sub}</div>
+     <ul class="path">${g.path.map((m,i)=>`<li><span ${g.editing?'contenteditable="true"':''} data-m="${g.id}:${i}">${m[0]}</span><span class="mono">${m[1]}</span></li>`).join('')}</ul>${acts}</div>`;}).join('');
+  $$('[data-goals]').forEach(e=>e.innerHTML=html);
+}
+function renderJobs(){
+  const c=n=>JOBS.filter(j=>j.stage===n).length;
+  const html=`<button class="extract" data-extract><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>Extract from Job Post</button>
+  <div class="pipe-sum">${STAGES.map(n=>`<div><b>${c(n)}</b><span class="mono" style="font-size:10px">${n}</span></div>`).join('')}</div>`+
+  JOBS.map((j,i)=>`<div class="job ${j.fresh?'fresh':''}"><div class="jh"><div><b>${j.co}</b><div class="role">${j.role}</div></div><button class="stage stage-btn ${stCls[j.stage]}" data-stage="${i}" title="Tap to move to the next stage">${j.stage}</button></div>
+   <div class="jf"><span class="mono">Deadline · ${j.due}</span><span class="mono">${j.fresh?'2 prep tasks added':'Prep in hub'}</span></div></div>`).join('');
+  $$('[data-jobs]').forEach(e=>e.innerHTML=html);
+  $$('details.acc summary').forEach(sm=>{ if(sm.textContent.includes('Jobs')) sm.querySelector('.count').textContent=JOBS.length; });
+}
+function addTasks(items){
+  items.forEach(t=>{
+    const d=document.createElement('div'); d.className='task'; d.dataset.s='week';
+    d.innerHTML=`<button class="chk" aria-label="Done">${CHECK}</button><div class="body"><div class="t-title">${t.title}</div><div class="meta"><span class="mono">Owner · Me</span><span class="mono">Due ${t.due}</span><span class="mono">${t.dur}</span></div></div><div class="right"><span class="tag new">${t.src}</span></div>`;
+    $('#tasks').prepend(d);
+    const m=document.createElement('div'); m.className='m-task'; m.dataset.s='week';
+    m.innerHTML=`<button class="chk" aria-label="Done">${CHECK}</button><div class="body"><div class="t-title">${t.title}</div><div class="meta"><span class="mono">Me</span><span class="mono">· Due ${t.due}</span><span class="mono">· ${t.dur}</span></div></div><span class="tag new">${t.src}</span>`;
+    $('#m-tasks').prepend(m);
+  });
+}
+function openDrawer(tab){
+  $('#drawer').classList.add('open');
+  $$('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
+  $$('[data-panel]').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==tab));
+  $$('[data-open]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.open===tab));
+}
+function closeDrawer(){ $('#drawer').classList.remove('open'); $$('[data-open]').forEach(b=>b.setAttribute('aria-pressed',false)); }
+document.addEventListener('click',e=>{
+  const t=e.target;
+  const op=t.closest('[data-open]'); if(op){ if(op.getAttribute('aria-pressed')==='true') closeDrawer(); else openDrawer(op.dataset.open); return; }
+  if(t.closest('#dr-close')){ closeDrawer(); return; }
+  const tab=t.closest('[data-tab]'); if(tab){ openDrawer(tab.dataset.tab); return; }
+  const hz=t.closest('[data-hz]'); if(hz){ gHorizon=hz.dataset.hz; renderGoals(); return; }
+  const gb=t.closest('[data-g]'); if(gb){
+    const g=[...GOALS.short,...GOALS.year].find(x=>x.id==gb.dataset.id); const a=gb.dataset.g;
+    if(a==='confirm'){ g.state='confirmed'; g.editing=false; addTasks(g.path.map(m=>({title:m[0],due:m[1],dur:'30 min',src:'Goal'}))); toast(g.path.length+' milestones added to your To-Do Hub'); }
+    if(a==='reject'){ g.state='rejected'; g.editing=false; }
+    if(a==='undo'){ g.state='suggested'; }
+    if(a==='edit'){ if(g.editing){ $$('[data-m^="'+g.id+':"]').forEach(el=>{ if(el.isContentEditable){ const i=+el.dataset.m.split(':')[1]; g.path[i][0]=el.textContent.trim()||g.path[i][0]; } }); } g.editing=!g.editing; }
+    renderGoals(); return; }
+  const st=t.closest('[data-stage]'); if(st){ const j=JOBS[+st.dataset.stage]; j.stage=STAGES[(STAGES.indexOf(j.stage)+1)%STAGES.length]; renderJobs(); return; }
+  if(t.closest('[data-extract]')){
+    const s=SAMPLES[sampleIx++%SAMPLES.length]; JOBS.forEach(j=>j.fresh=false); JOBS.unshift({...s,fresh:true});
+    addTasks([{title:`Tailor CV for ${s.co}`,due:s.due,dur:'45 min',src:'Job'},{title:`Research ${s.co}, draft cover note`,due:s.due,dur:'30 min',src:'Job'}]);
+    renderJobs(); toast('Extracted '+s.role+' · 2 prep tasks added'); return; }
+});
+renderGoals(); renderJobs();
+</script>
+ </body>
+</html>
