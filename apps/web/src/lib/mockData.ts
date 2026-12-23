@@ -151,7 +151,7 @@ export const SAMPLES: Job[] = [
 export type Bucket = "today" | "week";
 
 export interface Task {
-  id: number;
+  id: string;
   title: string;
   owner: string;
   due: string;
@@ -163,12 +163,12 @@ export interface Task {
 }
 
 export const TASKS: Task[] = [
-  { id: 1, title: "Reply to the procurement questionnaire", owner: "Me", due: "21 Dec", mins: "25 min", priority: "P1", bucket: "today", done: false },
-  { id: 2, title: "Approve Naledi's invoice batch", owner: "Naledi", due: "21 Dec", mins: "10 min", priority: "P2", bucket: "today", done: false },
-  { id: 3, title: "Draft the Q1 hiring brief", owner: "Thabo", due: "07 Jan", mins: "90 min", priority: "P1", bucket: "week", done: false },
-  { id: 4, title: "Review the security FAQ with legal", owner: "Naledi", due: "08 Jan", mins: "30 min", priority: "P2", bucket: "week", done: false },
-  { id: 5, title: "Book flights for the Joburg offsite", owner: "Me", due: "22 Dec", mins: "15 min", priority: "P3", bucket: "today", done: false },
-  { id: 6, title: "Send thank-you notes to the pilot team", owner: "Me", due: "19 Dec", mins: "10 min", priority: "P3", bucket: "today", done: true },
+  { id: "1", title: "Reply to the procurement questionnaire", owner: "Me", due: "21 Dec", mins: "25 min", priority: "P1", bucket: "today", done: false },
+  { id: "2", title: "Approve Naledi's invoice batch", owner: "Naledi", due: "21 Dec", mins: "10 min", priority: "P2", bucket: "today", done: false },
+  { id: "3", title: "Draft the Q1 hiring brief", owner: "Thabo", due: "07 Jan", mins: "90 min", priority: "P1", bucket: "week", done: false },
+  { id: "4", title: "Review the security FAQ with legal", owner: "Naledi", due: "08 Jan", mins: "30 min", priority: "P2", bucket: "week", done: false },
+  { id: "5", title: "Book flights for the Joburg offsite", owner: "Me", due: "22 Dec", mins: "15 min", priority: "P3", bucket: "today", done: false },
+  { id: "6", title: "Send thank-you notes to the pilot team", owner: "Me", due: "19 Dec", mins: "10 min", priority: "P3", bucket: "today", done: true },
 ];
 
 export interface ActionItem {

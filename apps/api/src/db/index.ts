@@ -1,12 +1,13 @@
 import Database from "better-sqlite3";
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const dbPath = path.resolve(here, "../../data/organiser.db");
 
-export const db = new Database(dbPath);
+mkdirSync(path.dirname(dbPath), { recursive: true });
+export const db: Database.Database = new Database(dbPath);
 db.pragma("journal_mode = WAL");
 db.pragma("foreign_keys = ON");
 

@@ -9,6 +9,7 @@ interface Props {
   mode: ModeKey;
   tasks: Task[];
   setTasks: Dispatch<SetStateAction<Task[]>>;
+  onToggleTask: (task: Task) => void;
 }
 
 const CHECK = (
@@ -24,11 +25,13 @@ const FILTERS: [Filter, string][] = [
   ["done", "Done"],
 ];
 
-export default function TodoHub({ mode, tasks, setTasks }: Props) {
+export default function TodoHub({ mode, tasks, setTasks, onToggleTask }: Props) {
   const [filter, setFilter] = useState<Filter>("all");
 
-  const toggle = (id: number) =>
-    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+  const toggle = (task: Task) => {
+    setTasks((prev) => prev.map((item) => (item.id === task.id ? { ...item, done: !item.done } : item)));
+    onToggleTask(task);
+  };
 
   const matches = (t: Task, f: Filter) =>
     f === "all" || (f === "done" ? t.done : !t.done && t.bucket === f);
@@ -62,7 +65,7 @@ export default function TodoHub({ mode, tasks, setTasks }: Props) {
           <button
             className={"chk" + (t.done ? " on" : "")}
             aria-label="Toggle done"
-            onClick={() => toggle(t.id)}
+            onClick={() => toggle(t)}
           >
             {CHECK}
           </button>

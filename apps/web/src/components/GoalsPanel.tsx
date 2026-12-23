@@ -20,7 +20,7 @@ export default function GoalsPanel({ onAddTasks }: Props) {
     update(g.id, (x) => ({ ...x, state: "confirmed", editing: false }));
     onAddTasks(
       g.path.map(([title, due], i) => ({
-        id: Date.now() + i,
+        id: `${Date.now()}-${i}`,
         title,
         owner: "Me",
         due,

@@ -29,7 +29,7 @@ export default function JobsPanel({ onAddTasks }: Props) {
     setSampleIx(sampleIx + 1);
     setJobs((prev) => [{ ...s, fresh: true }, ...prev.map((j) => ({ ...j, fresh: false }))]);
     const mk = (title: string, mins: string, n: number): Task => ({
-      id: Date.now() + n,
+      id: `${Date.now()}-${n}`,
       title,
       owner: "Me",
       due: s.due,
