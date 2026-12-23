@@ -5,11 +5,15 @@ import TodoHub from "./components/TodoHub";
 import DayPlan from "./components/DayPlan";
 import Drawer from "./components/Drawer";
 import type { DrawerTab } from "./components/Drawer";
-import type { ModeKey } from "./lib/mockData";
+import { TASKS } from "./lib/mockData";
+import type { ModeKey, Task } from "./lib/mockData";
 
 export default function App() {
   const [mode, setMode] = useState<ModeKey>("priority");
   const [drawerTab, setDrawerTab] = useState<DrawerTab>(null);
+  const [tasks, setTasks] = useState<Task[]>(TASKS);
+
+  const addTasks = (items: Task[]) => setTasks((prev) => [...items, ...prev]);
 
   return (
     <div className="desk">
@@ -21,10 +25,10 @@ export default function App() {
       />
       <div className="main">
         <NotesColumn />
-        <TodoHub mode={mode} />
+        <TodoHub mode={mode} tasks={tasks} setTasks={setTasks} />
         <DayPlan />
       </div>
-      <Drawer tab={drawerTab} onTabChange={setDrawerTab} />
+      <Drawer tab={drawerTab} onTabChange={setDrawerTab} onAddTasks={addTasks} />
     </div>
   );
 }
